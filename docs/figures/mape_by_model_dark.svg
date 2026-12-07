@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-labelledby="t d">
+<title id="t">Test-set MAPE by model</title>
+<desc id="d">Mean absolute percentage error on the held-out test set: bank's multiplier rule 171.2%, OLS about 108%, LASSO about 86%, random forest about 47%, XGBoost about 41%, LightGBM 33.6%.</desc>
+<text x="0" y="24" font-size="18" font-weight="600" fill="#efefef">Income prediction error, old rule against the models built here</text>
+<text x="0" y="46" font-size="13" fill="#9c9c9c">Mean absolute percentage error (MAPE) of predicted monthly net income on the held-out test set. Lower is better.</text>
+<rect x="0" y="64" width="12" height="12" rx="2" fill="#7d7d7d"/>
+<text x="18" y="74.5" font-size="12" fill="#9c9c9c">Existing system</text>
+<rect x="126" y="64" width="12" height="12" rx="2" fill="#338ced"/>
+<text x="144" y="74.5" font-size="12" fill="#9c9c9c">This project</text>
+<line x1="190.0" y1="98" x2="190.0" y2="336" stroke="#474747" stroke-width="1"/>
+<text x="190.0" y="354" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">0%</text>
+<line x1="273.3" y1="98" x2="273.3" y2="336" stroke="#303030" stroke-width="1"/>
+<text x="273.3" y="354" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">30%</text>
+<line x1="356.7" y1="98" x2="356.7" y2="336" stroke="#303030" stroke-width="1"/>
+<text x="356.7" y="354" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">60%</text>
+<line x1="440.0" y1="98" x2="440.0" y2="336" stroke="#303030" stroke-width="1"/>
+<text x="440.0" y="354" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">90%</text>
+<line x1="523.3" y1="98" x2="523.3" y2="336" stroke="#303030" stroke-width="1"/>
+<text x="523.3" y="354" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">120%</text>
+<line x1="606.7" y1="98" x2="606.7" y2="336" stroke="#303030" stroke-width="1"/>
+<text x="606.7" y="354" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">150%</text>
+<line x1="690.0" y1="98" x2="690.0" y2="336" stroke="#303030" stroke-width="1"/>
+<text x="690.0" y="354" font-size="12" text-anchor="middle" fill="#9c9c9c" style="font-variant-numeric: tabular-nums">180%</text>
+<text x="178" y="127.5" font-size="13" text-anchor="end" font-weight="400" fill="#efefef">Bank's multiplier rule</text>
+<path d="M190.0,114.0 h471.6 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-471.6 z" fill="#7d7d7d"/>
+<text x="673.6" y="127.5" font-size="13" font-weight="400" fill="#efefef">171.2%</text>
+<text x="178" y="165.5" font-size="13" text-anchor="end" font-weight="400" fill="#efefef">OLS regression</text>
+<path d="M190.0,152.0 h296.0 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-296.0 z" fill="#338ced"/>
+<text x="498.0" y="165.5" font-size="13" font-weight="400" fill="#efefef">~108%</text>
+<text x="178" y="203.5" font-size="13" text-anchor="end" font-weight="400" fill="#efefef">LASSO regression</text>
+<path d="M190.0,190.0 h234.9 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-234.9 z" fill="#338ced"/>
+<text x="436.9" y="203.5" font-size="13" font-weight="400" fill="#efefef">~86%</text>
+<text x="178" y="241.5" font-size="13" text-anchor="end" font-weight="400" fill="#efefef">Random forest</text>
+<path d="M190.0,228.0 h126.6 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-126.6 z" fill="#338ced"/>
+<text x="328.6" y="241.5" font-size="13" font-weight="400" fill="#efefef">~47%</text>
+<text x="178" y="279.5" font-size="13" text-anchor="end" font-weight="400" fill="#efefef">XGBoost</text>
+<path d="M190.0,266.0 h109.9 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-109.9 z" fill="#338ced"/>
+<text x="311.9" y="279.5" font-size="13" font-weight="400" fill="#efefef">~41%</text>
+<text x="178" y="317.5" font-size="13" text-anchor="end" font-weight="600" fill="#efefef">LightGBM</text>
+<path d="M190.0,304.0 h89.3 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-89.3 z" fill="#338ced"/>
+<text x="291.3" y="317.5" font-size="13" font-weight="600" fill="#efefef">33.6%</text>
+<text x="0" y="380" font-size="11.5" fill="#9c9c9c">Source: project poster (docs/HYFGT_poster.pdf). Values marked ~ are rounded on the poster.</text>
+</svg>
