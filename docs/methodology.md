@@ -36,7 +36,7 @@ e-Devlet income record, the credit bureau (KKB) report, and the fields the bank 
 model predicts its logarithm. The team checked the choice with a Box-Cox test. [Notebook 4 and 5]
 
 <p align="center">
-  <img src="figures/income_log_distribution.png" alt="Histogram of verified income on a logarithmic scale" width="520">
+  <img width="100%" src="figures/income_log_distribution.png" alt="Histogram of verified income on a logarithmic scale">
 </p>
 
 **Which rows can be used.** Only applicants with a verified income can serve as labelled examples. Incomes
@@ -64,7 +64,7 @@ flattens near 30,000 TL. This gap between what applicants say and what the recor
 starts.
 
 <p align="center">
-  <img src="figures/declared_vs_verified_income.png" alt="Declared income against e-Devlet verified income with a LOESS smoother" width="430">
+  <img width="100%" src="figures/declared_vs_verified_income.png" alt="Declared income against e-Devlet verified income with a LOESS smoother">
 </p>
 
 **Income follows a life cycle.** Mean income rises until the 40 to 44 age group and then falls toward
@@ -72,7 +72,7 @@ retirement age. A straight line in age cannot represent that, so age enters the 
 term. [Notebook 5.2]
 
 <p align="center">
-  <img src="figures/income_by_age_group.png" alt="Mean income by age group, peaking at 40 to 44" width="560">
+  <img width="100%" src="figures/income_by_age_group.png" alt="Mean income by age group, peaking at 40 to 44">
 </p>
 
 **The age slope depends on education.** The lines below are not parallel: income grows faster with age for
@@ -81,7 +81,7 @@ age by education interaction. In the notebook here the interaction was tested an
 inflated the variance of the other coefficients. [Notebook 7.1]
 
 <p align="center">
-  <img src="figures/age_income_by_education.png" alt="Age and income profiles by education level with non-parallel fitted lines" width="560">
+  <img width="100%" src="figures/age_income_by_education.png" alt="Age and income profiles by education level with non-parallel fitted lines">
 </p>
 
 **Bureau score and card utilisation have no simple relation with income.** Their smoothed curves against
@@ -111,14 +111,14 @@ The redundancy was handled in three steps.
    variance-inflation terms were removed one at a time until every VIF was at most 10. [Notebook 6.0.3]
 
 <p align="center">
-  <img src="figures/lasso_tuning_curve.png" alt="Cross-validated RMSE against the LASSO penalty, with a minimum near 0.01" width="560">
+  <img width="100%" src="figures/lasso_tuning_curve.png" alt="Cross-validated RMSE against the LASSO penalty, with a minimum near 0.01">
 </p>
 
 The reduced model that came out of this explained about half of the variance in log income
 (R² 0.497, adjusted 0.488, 34 terms, December 2025 run; detailed report 4.5.7).
 
 <p align="center">
-  <img src="figures/reduced_ols_coefficients.png" alt="Coefficients of the reduced OLS model after LASSO selection and VIF pruning" width="620">
+  <img width="100%" src="figures/reduced_ols_coefficients.png" alt="Coefficients of the reduced OLS model after LASSO selection and VIF pruning">
 </p>
 
 *Read more: detailed report 4.4.5 (page 43) for the pairwise table and 4.4.6 (page 45) for LASSO selection and
@@ -138,7 +138,7 @@ The linear model was tested against its own assumptions before any black-box mod
   total card limit rises fast and then flattens.
 
 <p align="center">
-  <img src="figures/partial_residual_plots.png" alt="Partial residual plots for age, bureau score, card utilisation, total card limit and customer tenure" width="620">
+  <img width="100%" src="figures/partial_residual_plots.png" alt="Partial residual plots for age, bureau score, card utilisation, total card limit and customer tenure">
 </p>
 
 These plots decided the transformations: a squared age term, logarithms of limits and payment amounts, a
@@ -159,7 +159,7 @@ The boxes below split applicants into quartiles of verified income, 1 the lowest
 provincial rent rises from about 17,000 TL in the lowest quartile to about 22,500 TL in the highest.
 
 <p align="center">
-  <img src="figures/rent_by_income_quartile.png" alt="Boxplots of provincial average rent for each quartile of verified income" width="560">
+  <img width="100%" src="figures/rent_by_income_quartile.png" alt="Boxplots of provincial average rent for each quartile of verified income">
 </p>
 
 On its own the link is weak: the correlation between provincial rent and verified income is 0.038. Rent earns
@@ -182,7 +182,7 @@ its own. Total card limit splits first. Provincial rent then matters for applica
 city for those with higher limits.
 
 <p align="center">
-  <img src="figures/interaction_tree.png" alt="Regression tree splitting on total card limit, then provincial rent and city" width="620">
+  <img width="100%" src="figures/interaction_tree.png" alt="Regression tree splitting on total card limit, then provincial rent and city">
 </p>
 
 The code for this step is not in the notebook here.
@@ -235,7 +235,7 @@ and mean actual income stay close across the range, so the model orders applican
 high income (LightGBM, December 2025 run).
 
 <p align="center">
-  <img src="figures/calibration_by_decile.png" alt="Mean actual and mean predicted income in each decile of predicted income" width="560">
+  <img width="100%" src="figures/calibration_by_decile.png" alt="Mean actual and mean predicted income in each decile of predicted income">
 </p>
 
 **By segment.** Errors were also compared across employment status and education level. Some groups are
@@ -250,7 +250,7 @@ Importance was computed for every model and rescaled so that the top feature in 
 [Notebook 9.5, 9.6 and 10.4]
 
 <p align="center">
-  <img src="figures/feature_importance_across_models.png" alt="Heatmap of relative feature importance across five models" width="700">
+  <img width="100%" src="figures/feature_importance_across_models.png" alt="Heatmap of relative feature importance across five models">
 </p>
 
 - **Occupation** is at or near the top in four of the five models.
@@ -271,7 +271,7 @@ Once the average metrics stopped improving, the team looked at the largest indiv
 scattered at random.
 
 <p align="center">
-  <img src="figures/inconsistency_diagnostics.png" alt="Largest prediction errors by total credit card limit and verified income, bubble size showing the gap between declared and verified income" width="700">
+  <img width="100%" src="figures/inconsistency_diagnostics.png" alt="Largest prediction errors by total credit card limit and verified income, bubble size showing the gap between declared and verified income">
 </p>
 
 Two patterns stand out.
@@ -299,16 +299,21 @@ The code for this step is not in the notebook here.
 
 ## 10. Delivery
 
-**Decision-support app.** The model was delivered as an R Shiny application with four pages: single
-prediction from a form, batch prediction from a CSV or Excel upload with export, model information, and a
-user guide. The analyst can choose OLS, LASSO or LightGBM and compare them. The code is in
+**Decision-support app.** The model was delivered as an R Shiny application with five pages: single
+prediction from a form, batch prediction from a CSV or Excel upload with export, model comparison, model
+information, and a user guide. The analyst can choose OLS, LASSO or LightGBM and compare them. The code is in
 [`shiny/dss/app.R`](../shiny/dss/app.R).
 
 <p align="center">
-  <img src="figures/dss_single_prediction.png" alt="Single prediction page of the decision-support app" width="640">
+  <img width="100%" src="figures/app.png" alt="The prediction page of the decision-support app, with the sidebar, the model selector and the applicant fields">
 </p>
 
-In this repository the app starts in demo mode, because the fitted models are not published.
+<p align="center">
+  <img width="100%" src="figures/app_result.png" alt="The result area of the app: predicted monthly income with an interval, four context tiles and the three models side by side">
+</p>
+
+In this repository the app starts in demo mode, because the fitted models are not published, so the amounts
+in the two images are placeholders.
 
 **Where it sits.** The bank runs credit decisions through a rule-based decisioning platform. The model is
 designed as an income estimation layer in front of it: it reads fields the bank already stores and returns a
