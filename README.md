@@ -1,35 +1,38 @@
 # Customer income prediction for a digital bank
 
-Hayat Finans, a digital bank in Türkiye, sets every credit limit from the applicant's income. Its own income
-estimate was a rule-based multiplier model, and on the test data it missed verified income by 171.2% on
-average. For our senior design project (IE 477/478, Industrial Engineering, Bilkent University,
-2025-2026) a team of six built a model that estimates monthly net income from what the bank already holds
-at application time: credit bureau (KKB) records, demographics and where the applicant lives.
-**The best model brought the error down to 33.6%, about five times lower.**
-
-| Held-out test set | Bank's multiplier rule | LightGBM (this project) | Change |
-|---|---:|---:|---:|
-| MAPE | 171.2% | 33.6% | 5.1x lower |
-| RMSE | 99,504 TL | 18,007 TL | 81.9% lower |
-| MAE | 51,791 TL | 10,154 TL | 80.4% lower |
-| R² | 0.08 | 0.64 | |
+Hayat Finans, a digital bank in Türkiye, sets every credit limit from the applicant's income. Its existing
+income model missed verified income by 171.2% on average. For our senior design project (IE 477/478,
+Industrial Engineering, Bilkent University, 2025-2026) a team of six built a model that estimates monthly net
+income from what the bank already holds at application time: credit bureau (KKB) records, demographics and
+where the applicant lives. **The proposed model brought the error down to 27.6%.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/mape_by_model_dark.svg">
-  <img src="docs/figures/mape_by_model_light.svg" alt="Test-set MAPE by model: bank's multiplier rule 171.2%, OLS about 108%, LASSO about 86%, random forest about 47%, XGBoost about 41%, LightGBM 33.6%" width="760">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/headline_dark.svg">
+  <img src="docs/figures/headline_light.svg" alt="On the held-out test set the proposed LASSO model has a MAPE of 27.6% against 171.2% for the existing model, an RMSE of 10,089 TL against 99,504 TL, and an MAE of 8,338 TL against 51,791 TL" width="760">
 </picture>
 
-The headline number belongs to LightGBM, which we used as the accuracy benchmark. The bank needed a model it
-could explain to its regulator, so the model recommended in the delivered tool is the LASSO-selected linear
-regression, and the tool lets a credit analyst run OLS, LASSO and LightGBM side by side.
+The proposed model is a LASSO-selected linear regression. LightGBM scored slightly better in cross-validation
+and was kept as the accuracy benchmark, but the bank needed a model it could explain to its regulator. The
+tool delivered to the bank recommends the linear model and lets a credit analyst run OLS, LASSO and LightGBM
+side by side.
 
-**In this repository:** the modelling notebook, two Shiny apps and the deployment helper (the parts I wrote),
-a [step-by-step methodology](docs/methodology.md) with the figures, and the [project reports](docs/reports/).
-The bank's data is confidential and is not here. A script writes synthetic data with the same schema so that
-everything still runs.
+## Where to start
+
+| If you have | Read | What you get |
+|---|---|---|
+| 2 minutes | This page | The problem, the approach and the result |
+| 15 minutes | [Short report](docs/reports/HYFGT_booklet_report.pdf) (14 pages) | The final account: problem, method, results and the tool delivered to the bank |
+| 30 minutes | [Methodology](docs/methodology.md) | Each modelling decision with the figure behind it, and the limits of the work |
+| More | [Detailed report](docs/reports/HYFGT_first_progress_report.pdf) (158 pages) | Literature review, the full solution approach, verification and validation, work packages, and the complete notebook code as an appendix |
+| A terminal | [Running it](#running-it) | Synthetic data, the notebook and the two apps |
+
+The code here is the part I wrote: the modelling notebook, two Shiny apps and the deployment helper. The
+bank's data is confidential and is not in the repository. A script writes synthetic data with the same schema
+so that everything still runs.
 
 ## Contents
 
+- [Where to start](#where-to-start)
 - [The problem](#the-problem)
 - [Approach](#approach)
 - [Results](#results)
@@ -47,7 +50,7 @@ which returns the formal salary record held by social security. That has three w
 - **It is a single point of failure.** If the integration is down, the credit process stops.
 - **It sees only formal salary.** Rental, self-employment and investment income do not appear, so many
   applicants look poorer than they are and are offered less credit than they could repay.
-- **The estimate used alongside it was weak.** The bank's multiplier model had a 171.2% MAPE against
+- **The estimate used alongside it was weak.** The bank's existing income model had a 171.2% MAPE against
   verified income.
 
 The plot below shows the gap the project started from. Applicants' declared income keeps rising, while the
@@ -90,8 +93,15 @@ Each step, with its figures and the numbers behind it, is in [docs/methodology.m
 
 ### Accuracy
 
-The table at the top compares the old rule with LightGBM on the held-out test set. The cross-validated
-comparison of all models, on the log-income scale, is below (final booklet report, Table 1).
+On the held-out test set, with predictions converted back to TL (short report, Table 2):
+
+| | Existing model | Proposed LASSO model | Change |
+|---|---:|---:|---:|
+| MAPE | 171.2% | 27.6% | 83.9% lower |
+| RMSE | 99,504 TL | 10,089 TL | 89.9% lower |
+| MAE | 51,791 TL | 8,338 TL | 83.9% lower |
+
+All models under the same 10-fold cross-validation, on the log-income scale (short report, Table 1):
 
 | Model | R² | RMSE (log) | MAE (log) |
 |---|---:|---:|---:|
@@ -103,13 +113,16 @@ comparison of all models, on the log-income scale, is below (final booklet repor
 | Decision tree | 0.3694 | 0.3642 | 0.2882 |
 | k-NN | 0.1601 | 0.4201 | 0.3268 |
 
-R² here is the squared correlation between actual and out-of-fold predicted log income. The linear models sit
-close to the tree ensembles on this scale, which is what made an explainable model a realistic choice.
+R² here is the squared correlation between actual and out-of-fold predicted log income. LightGBM is best, but
+the linear models sit close to the tree ensembles, which is what made an explainable model a realistic choice.
 
 ### What drives the prediction
 
-Occupation was the strongest signal in almost every model, and credit card limit the most useful bureau
-variable. Declared income mattered too, though as a credibility signal and not as a number to trust directly.
+With every field available, the strongest predictor is the bank's own figure for the instalment an applicant
+can afford, with occupation next in the boosted models (short report, figures 4 and 5). The heatmap below is
+from a run without that field, to see what the remaining data says on its own. Occupation
+leads in four of the five models, credit card limits carry most of the bureau signal, and declared income
+matters as a credibility signal, not as a number to trust directly.
 
 <p align="center">
   <img src="docs/figures/feature_importance_across_models.png" alt="Heatmap of relative feature importance across decision tree, random forest, LASSO, XGBoost and LightGBM" width="760">
@@ -127,18 +140,27 @@ limits, utilisation weighted by limit, and an Isolation Forest anomaly score.
   <img src="docs/figures/inconsistency_diagnostics.png" alt="Largest prediction errors plotted by total credit card limit and verified income, with limit inflation and hidden wealth cases highlighted" width="760">
 </p>
 
-### Run on the bank's portfolio
+### What was delivered
 
-In April 2026 the decision-support app scored 19,963 customers in one batch run in under a minute. The
-predictions of the three models were almost perfectly correlated, and the median predicted income was
-55,638 TL.
+The model reached the bank as a decision-support app written in R Shiny. A credit analyst enters one
+applicant on a form or uploads a file of applicants, picks a model, and gets a predicted monthly income with
+the context needed to judge it. The model is designed as an income estimation layer in front of the bank's
+existing decisioning platform, and the analyst keeps the final decision.
+
+<p align="center">
+  <img src="docs/figures/dss_single_prediction.png" alt="Single prediction page of the decision-support app, with fields for age, bureau score, card limit, utilisation, tenure, payment capacity, education, employment, city and tier" width="700">
+</p>
+
+In April 2026 the app scored 19,963 customers in one batch run in under a minute. The predictions of the
+three models were almost perfectly correlated, and the median predicted income was 55,638 TL (poster).
 
 ### A note on the numbers
 
-The reports were written at different stages of the project and do not all quote the same figures. For
-the new model's MAPE the poster gives 33.6%, the booklet abstract 27.6% and a LightGBM plot in the
-presentation 23%. This README uses the poster's figures throughout, because the poster is the one document
-that reports MAPE, RMSE, MAE and R² together for both the old rule and the new model.
+The numbers on this page follow the short report, the final written account (10 April 2026), which evaluates
+the proposed LASSO model against the bank's existing model. The other documents were prepared at other points
+in the project and quote different test-set figures. The poster headlines LightGBM (33.6% MAPE, 18,007 TL
+RMSE, R² 0.64) and shows higher errors for the linear models than the report does, and a LightGBM plot in the
+December presentation is labelled 23%.
 
 ## What is in the repository
 
@@ -154,7 +176,7 @@ shiny/dss/app.R                  decision-support app: single and batch predicti
 shiny/extreme_values/            small app showing how trimming extreme incomes changes a linear fit
 docs/methodology.md              the analysis step by step, with figures
 docs/figures/                    figures used in this README and in the methodology
-docs/reports/                    booklet report, progress presentation, handout
+docs/reports/                    short report, detailed report, progress presentation, handout
 docs/HYFGT_poster.pdf            project poster (Turkish)
 data/                            generated files land here (ignored by git)
 ```
@@ -174,7 +196,8 @@ How the notebook is organised:
 The notebook covers the pipeline up to the model comparison. The work done afterwards (screening of more than
 2,500 pairwise interactions, the consistency features, the Isolation Forest score and the smearing correction
 for converting log predictions to TL) is documented in the [reports](docs/reports/) and is not part of this
-notebook, which converts back with a plain exponential.
+notebook, which converts back with a plain exponential. The detailed report prints the notebook as it stood
+on 24 December 2025 in its appendix.
 
 ## Running it
 
@@ -195,8 +218,9 @@ above.
 
 | Document | What it is |
 |---|---|
+| [Short report](docs/reports/HYFGT_booklet_report.pdf) | The final account in 14 pages, written for the department's project booklet and compiled on 10 April 2026. Abstract in Turkish and English. Start here. |
+| [Detailed report](docs/reports/HYFGT_first_progress_report.pdf) | 158 pages, dated 24 December 2025: the end of the first semester. Literature review, solution approach, verification, validation plan, work packages, and the notebook code as an appendix. The final results are in the short report. |
 | [Methodology](docs/methodology.md) | The analysis step by step, written for this repository |
-| [Booklet report](docs/reports/HYFGT_booklet_report.pdf) | Final 10-page article written for the department's project booklet, 2026 (abstract in Turkish and English) |
 | [Progress presentation](docs/reports/HYFGT_second_progress_presentation.pdf) | 24 slides for the second course-coordinator meeting, winter 2025-2026 |
 | [Progress handout](docs/reports/HYFGT_second_progress_handout.pdf) | Two-page summary of what changed between the first and second meetings |
 | [Poster](docs/HYFGT_poster.pdf) | Final project poster, 2026 (Turkish) |
@@ -211,15 +235,18 @@ HYFGT, group 2: Nazlican Akman, Orkun Arslan, Selvi Ecem Civelek, Arda Noyan Kar
 Goze Yilmaz. Academic advisor Prof. Dr. Savas Dayanik (Bilkent University), industry advisor Alperen Dogan
 (Hayat Finans).
 
-My part was the data and the models. I led the exploratory analysis and feature transformation work, built
-the modelling pipeline in R (tidymodels) with the model comparison, and built the decision-support app. The
-code in this repository is the part I wrote. Teammates led the problem analysis, the literature review and
-first Python prototypes, verification, validation and the pilot study, and worked on the data quality checks.
-The reports in `docs/reports/` are the team's joint work.
+My part was the data and the models. I led the exploratory analysis and feature transformation work (work
+package 2), built the modelling pipeline in R with tidymodels and the model comparison (work package 4), and
+built the decision-support app (work package 8). The code in this repository is the part I wrote. Teammates
+led the problem analysis, the literature review and first Python prototypes, verification, validation and the
+pilot study, and worked on the data quality checks. Section 6 of the detailed report describes the work
+packages. The reports in `docs/reports/` are the team's joint work.
 
 ## Data and confidentiality
 
 The project ran on the bank's own customer extract, and every result quoted here comes from that data. The
 extract is confidential and is not in this repository. The figures are charts from the team's reports, and
-no customer records are published. To let the code run, `scripts/make_synthetic_data.py` generates a table
-with the same schema from simple parametric distributions; nothing in it is derived from real customers.
+no customer records are published. One figure in the detailed report listed twenty individual applicants; in
+the copy published here it is replaced by a note. To let the code run, `scripts/make_synthetic_data.py`
+generates a table with the same schema from simple parametric distributions; nothing in it is derived from
+real customers.

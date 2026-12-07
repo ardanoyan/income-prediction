@@ -4,9 +4,15 @@ This page walks through the analysis in the order it was done, with the figure o
 decision. It is written for someone who wants to understand the project without opening the notebook.
 
 Figures and numbers come from the team's reports, which were produced on the bank's real data at different
-stages of the project. Where a figure or number is from an early run, the text says so. The notebook in this
-repository, [`income-prediction.qmd`](../income-prediction.qmd), holds the code for sections 1 to 5, 7 and 8,
-and its section numbers are given in brackets. The app of section 10 is in [`shiny/dss`](../shiny/dss/app.R).
+stages of the project. Where a figure or number is from the December 2025 run, the text says so. Each section
+ends with a pointer to where the same step is treated at length:
+
+- **Short report**: [HYFGT_booklet_report.pdf](reports/HYFGT_booklet_report.pdf), 14 pages, 10 April 2026,
+  the final account.
+- **Detailed report**: [HYFGT_first_progress_report.pdf](reports/HYFGT_first_progress_report.pdf), 158 pages,
+  24 December 2025. Page numbers below are the ones printed on its pages.
+- **Notebook**: [`income-prediction.qmd`](../income-prediction.qmd), which holds the code for sections 1 to 5,
+  7 and 8. The app of section 10 is in [`shiny/dss`](../shiny/dss/app.R).
 
 - [1. Data and target](#1-data-and-target)
 - [2. What the exploratory analysis showed](#2-what-the-exploratory-analysis-showed)
@@ -49,6 +55,8 @@ income is excluded as well; it comes back only in the transformed form described
 modelling recipe the e-Devlet fields are dropped explicitly, so verified income is only ever the response.
 [Notebook 9]
 
+*Read more: short report 2.2.4 (data preparation); detailed report 4.4.4, page 35.*
+
 ## 2. What the exploratory analysis showed
 
 **Declared income cannot be trusted as a number.** Declared income keeps rising while verified income
@@ -68,7 +76,7 @@ term. [Notebook 5.2]
 </p>
 
 **The age slope depends on education.** The lines below are not parallel: income grows faster with age for
-some education levels than for others. The final specification in the booklet report captures this with an
+some education levels than for others. The final specification in the short report captures this with an
 age by education interaction. In the notebook here the interaction was tested and then dropped, because it
 inflated the variance of the other coefficients. [Notebook 7.1]
 
@@ -79,6 +87,9 @@ inflated the variance of the other coefficients. [Notebook 7.1]
 **Bureau score and card utilisation have no simple relation with income.** Their smoothed curves against
 income are nearly flat. They become useful only in combination with other variables, which is one reason the
 project went beyond a single linear model. [Notebook 5.2]
+
+*Read more: detailed report 2.2 (page 5) for declared against verified income, and 4.4.4 (pages 35 to 43) for
+the exploratory analysis.*
 
 ## 3. Removing redundancy among the predictors
 
@@ -104,11 +115,14 @@ The redundancy was handled in three steps.
 </p>
 
 The reduced model that came out of this explained about half of the variance in log income
-(R² 0.497, adjusted 0.488, 34 terms, December 2025 run).
+(R² 0.497, adjusted 0.488, 34 terms, December 2025 run; detailed report 4.5.7).
 
 <p align="center">
   <img src="figures/reduced_ols_coefficients.png" alt="Coefficients of the reduced OLS model after LASSO selection and VIF pruning" width="620">
 </p>
+
+*Read more: detailed report 4.4.5 (page 43) for the pairwise table and 4.4.6 (page 45) for LASSO selection and
+tuning.*
 
 ## 4. Checking the linear model
 
@@ -129,8 +143,11 @@ The linear model was tested against its own assumptions before any black-box mod
 
 These plots decided the transformations: a squared age term, logarithms of limits and payment amounts, a
 square root of the bureau score, and z-scores so that the penalty treats all predictors on one scale.
-[Notebook 6.4 to 6.6] The reports also describe a Box-Cox analysis run afterwards as a check, which did not
-point to anything better than these simple forms.
+[Notebook 6.4 to 6.6] A Box-Cox analysis run afterwards as a check did not point to anything better than
+these simple forms. The team also tried automated alternatives, a Yeo-Johnson transform and a principal
+component reduction of the bureau block, and kept the hand-built features.
+
+*Read more: short report 3 (verification); detailed report 4.5.1 and 4.5.2, pages 63 to 70.*
 
 ## 5. Location through rent
 
@@ -138,15 +155,18 @@ Where someone lives says something about what they earn, and the bank knows the 
 An average rent table for the 81 provinces, compiled from public sources (Endeksa, TÜİK, Emlak360), was
 merged onto the customer table by province and log-transformed. [Notebook 5 and 11]
 
-The panels below split applicants into income quartiles, 1 the lowest and 4 the highest. The tallest bar,
-the most expensive province, grows steadily from the first quartile to the fourth.
+The boxes below split applicants into quartiles of verified income, 1 the lowest and 4 the highest. Median
+provincial rent rises from about 17,000 TL in the lowest quartile to about 22,500 TL in the highest.
 
 <p align="center">
-  <img src="figures/rent_by_income_quartile.png" alt="Distribution of provincial average rent in each income quartile" width="620">
+  <img src="figures/rent_by_income_quartile.png" alt="Boxplots of provincial average rent for each quartile of verified income" width="560">
 </p>
 
-Provincial rent stayed among the selected predictors in the linear models and appears in the importance
-rankings of the tree models.
+On its own the link is weak: the correlation between provincial rent and verified income is 0.038. Rent earns
+its place in combination with the other predictors. It survived LASSO selection, has the second largest
+coefficient in the reduced OLS, and appears in the importance rankings of the tree models.
+
+*Read more: detailed report 4.4.8, pages 59 to 62.*
 
 ## 6. Interactions
 
@@ -165,7 +185,9 @@ city for those with higher limits.
   <img src="figures/interaction_tree.png" alt="Regression tree splitting on total card limit, then provincial rent and city" width="620">
 </p>
 
-This step is documented in the progress presentation and handout. Its code is not in the notebook here.
+The code for this step is not in the notebook here.
+
+*Read more: detailed report 4.5.3, pages 70 to 75.*
 
 ## 7. Models and validation
 
@@ -178,7 +200,7 @@ random forest, k-nearest neighbours, LASSO, OLS, XGBoost and LightGBM. In the no
 with 1,000 trees, depth 6 and a learning rate of 0.01, the random forest with 500 trees, and the LASSO penalty
 is tuned over a grid.
 
-**Cross-validated results on the log scale** (booklet report, Table 1):
+**Cross-validated results on the log scale** (short report, Table 1):
 
 | Model | R² | RMSE (log) | MAE (log) |
 |---|---:|---:|---:|
@@ -194,28 +216,33 @@ R² is the squared correlation between actual and out-of-fold predicted log inco
 almost tied, which says that after the feature engineering little is left for a forest to find that a linear
 model cannot use.
 
-**Test-set results in TL** (poster):
+**Test-set results in TL** (short report, Table 2):
 
-| | Bank's multiplier rule | LightGBM |
+| | Existing model | Proposed LASSO model |
 |---|---:|---:|
-| MAPE | 171.2% | 33.6% |
-| RMSE | 99,504 TL | 18,007 TL |
-| MAE | 51,791 TL | 10,154 TL |
-| R² | 0.08 | 0.64 |
+| MAPE | 171.2% | 27.6% |
+| RMSE | 99,504 TL | 10,089 TL |
+| MAE | 51,791 TL | 8,338 TL |
 
-The poster reports test-set MAPE for the other models as about 108% for OLS, 86% for LASSO, 47% for random
-forest and 41% for XGBoost.
+LightGBM has the lowest cross-validated error, and LASSO comes close enough (RMSE 0.3336 against 0.3118) to
+be chosen as the primary model for its interpretability.
 
 **Back to TL.** A prediction of log income, exponentiated, estimates the median and not the mean. The reports
-describe a smearing correction for this step. The notebook here uses the plain exponential.
+apply a smearing correction for this step. The notebook here uses the plain exponential.
 
-**Where the best model is off.** The plot below is from the December 2025 run. Points follow the diagonal in
-the middle of the range. At the low end the model predicts more than the verified income, and at the high end
-less. Section 9 explains why.
+**Calibration.** Test-set applicants were sorted by predicted income and cut into ten groups. Mean predicted
+and mean actual income stay close across the range, so the model orders applicants correctly from low to
+high income (LightGBM, December 2025 run).
 
 <p align="center">
-  <img src="figures/lightgbm_actual_vs_predicted.png" alt="LightGBM predicted against actual log income on the test set, December 2025 run" width="560">
+  <img src="figures/calibration_by_decile.png" alt="Mean actual and mean predicted income in each decile of predicted income" width="560">
 </p>
+
+**By segment.** Errors were also compared across employment status and education level. Some groups are
+clearly harder to predict than others, which the detailed report reads as a case for segment-specific
+refinement.
+
+*Read more: short report 3 (validation); detailed report 4.5.9 (pages 78 to 83) and 4.6 (page 86).*
 
 ## 8. What drives the prediction
 
@@ -231,9 +258,12 @@ Importance was computed for every model and rescaled so that the top feature in 
 - **Declared income** ranks high in the tree ensembles, in the transformed form described in the next section.
 - Bureau score, tenure with the bureau and utilisation follow.
 
-In the first runs the single strongest predictor was the bank's own "affordable instalment" field. The
-importance and interaction analyses were later repeated without that field and its transforms, and the
-heatmap above is from that later stage. The booklet report shows the earlier version of this figure.
+With every field available, the single strongest predictor is the bank's own "affordable instalment" figure,
+and that is the version shown in the short report. The importance and interaction analyses were also run
+without that field and its transforms, to see what the remaining data says on its own. The heatmap above is
+from that run.
+
+*Read more: short report 3, figures 4 and 5; detailed report 4.4.6, pages 51 to 56.*
 
 ## 9. Error analysis and consistency features
 
@@ -262,7 +292,10 @@ would perform in use. They were kept, and the inconsistency itself was turned in
 | `anomaly_score` | Isolation Forest score over income, limit, age and utilisation | Unusual profiles, down-weighted without being removed |
 | interactions | risk flag by limit, anomaly score by limit | Lets the meaning of a card limit depend on risk |
 
-This step is documented in the progress presentation and handout. Its code is not in the notebook here.
+The code for this step is not in the notebook here.
+
+*Read more: detailed report 4.5.10 and 4.5.11, pages 83 to 86. The table of the twenty largest errors
+(figure 80) is replaced by a note in the public copy, because it listed individual applicants.*
 
 ## 10. Delivery
 
@@ -272,11 +305,10 @@ user guide. The analyst can choose OLS, LASSO or LightGBM and compare them. The 
 [`shiny/dss/app.R`](../shiny/dss/app.R).
 
 <p align="center">
-  <img src="figures/dss_model_info_demo.png" alt="Model information page of the decision-support app" width="560">
+  <img src="figures/dss_single_prediction.png" alt="Single prediction page of the decision-support app" width="640">
 </p>
 
-The screenshot shows the app in demo mode, which is how it starts in this repository because the fitted
-models are not published. The metrics on screen are placeholders.
+In this repository the app starts in demo mode, because the fitted models are not published.
 
 **Where it sits.** The bank runs credit decisions through a rule-based decisioning platform. The model is
 designed as an income estimation layer in front of it: it reads fields the bank already stores and returns a
@@ -289,25 +321,29 @@ decisions, while e-Devlet verification continues and provides the ground truth f
 **Portfolio run.** In April 2026 one batch run scored 19,963 customers in under a minute. Median predicted
 income was 55,638 TL, and the predictions of the three models were almost perfectly correlated (poster).
 
+*Read more: short report 4 (integration and implementation).*
+
 ## 11. Limits
 
 - **The target is imperfect.** Verified income is formal salary only. A model trained on it learns to
   predict formal salary, and total income is exactly what the bank cannot observe.
 - **Few labelled rows.** Only applicants with a plausible verified income can be used for training.
-- **The explainable model is less accurate than the benchmark.** On the cross-validated log scale LASSO is
-  close to LightGBM (RMSE 0.334 against 0.312). On the test set in TL the poster reports a much wider gap.
+- **The explainable model gives up some accuracy.** On the cross-validated log scale LASSO trails LightGBM
+  (RMSE 0.334 against 0.312).
 - **Errors grow with income.** The variance is not constant, and the highest incomes are under-predicted.
-- **The documents do not all quote the same figures.** They were written at different stages. For the new
-  model's MAPE the poster gives 33.6%, the booklet abstract 27.6% and a LightGBM plot in the presentation 23%.
+- **The documents do not all quote the same figures.** They were written at different stages. This page
+  follows the short report (proposed LASSO model, 27.6% MAPE). The poster headlines LightGBM at 33.6% and
+  shows higher errors for the linear models, and a LightGBM plot in the December presentation is labelled 23%.
+- **Location is a weak signal on its own.** The correlation between provincial rent and income is 0.038.
 - **No out-of-time test in this repository.** The split is random within one extract.
 
 ## Sources
 
-- [Booklet report](reports/HYFGT_booklet_report.pdf): data preparation, final specification, Table 1,
-  verification and validation, integration.
+- [Short report](reports/HYFGT_booklet_report.pdf): data preparation, final specification, Tables 1 and 2,
+  verification and validation, integration, the decision-support app.
+- [Detailed report](reports/HYFGT_first_progress_report.pdf): exploratory analysis, feature modifications,
+  LASSO and reduced OLS, diagnostics, interactions, location, error analysis, and the December 2025 figures.
 - [Progress presentation](reports/HYFGT_second_progress_presentation.pdf) and
-  [handout](reports/HYFGT_second_progress_handout.pdf): transformations, interactions, rent, error analysis,
-  consistency features.
-- [Poster](HYFGT_poster.pdf): test-set metrics, model comparison in MAPE, portfolio run.
-- The team's first progress report (December 2025, an interim report that is not included here) for the
-  December figures.
+  [handout](reports/HYFGT_second_progress_handout.pdf): the later feature importance and the consistency
+  features.
+- [Poster](HYFGT_poster.pdf): the portfolio run.

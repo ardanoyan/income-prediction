@@ -2,7 +2,7 @@
 """
 make_readme_figures.py: draw the two vector figures used in README.md, each in a light and a dark version.
 
-    docs/figures/mape_by_model_{light,dark}.svg     test-set MAPE by model (numbers from the project poster)
+    docs/figures/headline_{light,dark}.svg          existing model against the proposed model (final report, Table 2)
     docs/figures/pipeline_{light,dark}.svg          the modelling pipeline
 
 Usage:
@@ -17,24 +17,25 @@ FONT = 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif'
 
 THEMES = {
     "light": dict(ink="#191919", ink2="#666666", grid="#e7e7e7", axis="#c2c2c2",
-                  old="#8c8c8c", new="#257de0", box="#f6f8fa", border="#d0d7de", arrow="#8c959f"),
+                  old="#8c8c8c", new="#257de0", good="#006c10", box="#f6f8fa", border="#d0d7de", arrow="#8c959f"),
     "dark":  dict(ink="#efefef", ink2="#9c9c9c", grid="#303030", axis="#474747",
-                  old="#7d7d7d", new="#338ced", box="#161b22", border="#3d444d", arrow="#768390"),
+                  old="#7d7d7d", new="#338ced", good="#53c556", box="#161b22", border="#3d444d", arrow="#768390"),
 }
 
 # --------------------------------------------------------------------------------------------------
-# 1. Test-set MAPE by model
+# 1. Headline: existing model against the proposed model (final report, Table 2)
 # --------------------------------------------------------------------------------------------------
 
-# (row label, value in %, label printed at the bar tip, group)
-ROWS = [
-    ("Bank's multiplier rule", 171.2, "171.2%", "old"),
-    ("OLS regression",         108.0, "~108%",  "new"),
-    ("LASSO regression",        86.0, "~86%",   "new"),
-    ("Random forest",           47.0, "~47%",   "new"),
-    ("XGBoost",                 41.0, "~41%",   "new"),
-    ("LightGBM",                33.6, "33.6%",  "new"),
+# (label, what it stands for, existing value, proposed value, unit)
+METRICS = [
+    ("MAPE", "mean absolute percentage error", 171.2, 27.6, "%"),
+    ("RMSE", "root mean squared error", 99504, 10089, " TL"),
+    ("MAE", "mean absolute error", 51791, 8338, " TL"),
 ]
+
+
+def fmt(v, unit):
+    return (f"{v:.1f}" if unit == "%" else f"{v:,.0f}") + unit
 
 
 def bar(x0, y, w, h, r, fill):
@@ -44,41 +45,37 @@ def bar(x0, y, w, h, r, fill):
             f'a{r},{r} 0 0 1 -{r},{r} h-{w - r:.1f} z" fill="{fill}"/>')
 
 
-def mape_chart(c):
-    W, LEFT, RIGHT, TOP = 760, 190, 70, 104
-    ROW_H, BAR_H, XMAX = 38, 18, 180.0
-    TICKS = [0, 30, 60, 90, 120, 150, 180]
-    PLOT_W, PLOT_H = W - LEFT - RIGHT, ROW_H * len(ROWS)
-    H = TOP + PLOT_H + 58
-
-    def x(v):
-        return LEFT + PLOT_W * v / XMAX
-
+def headline(c):
+    W, H = 760, 268
+    TILE_W, TILE_GAP, TOP, BAR_MAX, BAR_H = 240, 20, 100, 150, 10
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
          f'font-family=\'{FONT}\' role="img" aria-labelledby="t d">',
-         '<title id="t">Test-set MAPE by model</title>',
-         '<desc id="d">Mean absolute percentage error on the held-out test set: bank\'s multiplier rule 171.2%, '
-         'OLS about 108%, LASSO about 86%, random forest about 47%, XGBoost about 41%, LightGBM 33.6%.</desc>',
-         f'<text x="0" y="24" font-size="18" font-weight="600" fill="{c["ink"]}">Income prediction error, old rule against the models built here</text>',
-         f'<text x="0" y="46" font-size="13" fill="{c["ink2"]}">Mean absolute percentage error (MAPE) of predicted monthly net income on the held-out test set. Lower is better.</text>',
+         '<title id="t">Existing income model against the proposed model</title>',
+         '<desc id="d">On the held-out test set the proposed LASSO model has a MAPE of 27.6% against 171.2% for the '
+         'existing model, an RMSE of 10,089 TL against 99,504 TL, and an MAE of 8,338 TL against 51,791 TL.</desc>',
+         f'<text x="0" y="24" font-size="18" font-weight="600" fill="{c["ink"]}">Proposed model against the bank\'s existing income model</text>',
+         f'<text x="0" y="46" font-size="13" fill="{c["ink2"]}">Prediction error on the held-out test set, in TL after converting back from log income. Lower is better.</text>',
          f'<rect x="0" y="64" width="12" height="12" rx="2" fill="{c["old"]}"/>',
-         f'<text x="18" y="74.5" font-size="12" fill="{c["ink2"]}">Existing system</text>',
-         f'<rect x="126" y="64" width="12" height="12" rx="2" fill="{c["new"]}"/>',
-         f'<text x="144" y="74.5" font-size="12" fill="{c["ink2"]}">This project</text>']
-    for t in TICKS:
-        xx = x(t)
-        col = c["axis"] if t == 0 else c["grid"]
-        o.append(f'<line x1="{xx:.1f}" y1="{TOP - 6}" x2="{xx:.1f}" y2="{TOP + PLOT_H + 4}" stroke="{col}" stroke-width="1"/>')
-        o.append(f'<text x="{xx:.1f}" y="{TOP + PLOT_H + 22}" font-size="12" text-anchor="middle" fill="{c["ink2"]}" '
-                 f'style="font-variant-numeric: tabular-nums">{t}%</text>')
-    for i, (name, v, lab, grp) in enumerate(ROWS):
-        cy = TOP + i * ROW_H + ROW_H / 2
-        weight = "600" if name == "LightGBM" else "400"
-        o.append(f'<text x="{LEFT - 12}" y="{cy + 4.5:.1f}" font-size="13" text-anchor="end" font-weight="{weight}" fill="{c["ink"]}">{name}</text>')
-        o.append(bar(x(0), cy - BAR_H / 2, x(v) - x(0), BAR_H, 4, c[grp]))
-        o.append(f'<text x="{x(v) + 8:.1f}" y="{cy + 4.5:.1f}" font-size="13" font-weight="{weight}" fill="{c["ink"]}">{lab}</text>')
-    o.append(f'<text x="0" y="{H - 10}" font-size="11.5" fill="{c["ink2"]}">Source: project poster (docs/HYFGT_poster.pdf). '
-             'Values marked ~ are rounded on the poster.</text>')
+         f'<text x="18" y="74.5" font-size="12" fill="{c["ink2"]}">Existing model</text>',
+         f'<rect x="122" y="64" width="12" height="12" rx="2" fill="{c["new"]}"/>',
+         f'<text x="140" y="74.5" font-size="12" fill="{c["ink2"]}">Proposed model (LASSO-selected linear regression)</text>']
+    for i, (label, meaning, old, new, unit) in enumerate(METRICS):
+        x0 = i * (TILE_W + TILE_GAP)
+        drop = 100 * (1 - new / old)
+        o.append(f'<text x="{x0}" y="{TOP + 12}" font-size="13" fill="{c["ink2"]}"><tspan font-weight="600" fill="{c["ink"]}">{label}</tspan>  {meaning}</text>')
+        o.append(f'<text x="{x0}" y="{TOP + 52}" font-size="32" font-weight="600" fill="{c["ink"]}">{fmt(new, unit)}</text>')
+        # small downward triangle + delta, in the success text colour (lower error is good)
+        ty = TOP + 68
+        o.append(f'<path d="M{x0},{ty} h9 l-4.5,7 z" fill="{c["good"]}"/>')
+        o.append(f'<text x="{x0 + 14}" y="{ty + 8}" font-size="12.5" fill="{c["good"]}">{drop:.1f}% lower than the existing model</text>')
+        # the two bars on one scale per tile
+        by = TOP + 94
+        o.append(bar(x0, by, BAR_MAX, BAR_H, 4, c["old"]))
+        o.append(f'<text x="{x0 + BAR_MAX + 8}" y="{by + 9}" font-size="12" fill="{c["ink2"]}" style="font-variant-numeric: tabular-nums">{fmt(old, unit)}</text>')
+        wn = BAR_MAX * new / old
+        o.append(bar(x0, by + BAR_H + 8, wn, BAR_H, 4, c["new"]))
+        o.append(f'<text x="{x0 + wn + 8:.1f}" y="{by + BAR_H + 17}" font-size="12" font-weight="600" fill="{c["ink"]}" style="font-variant-numeric: tabular-nums">{fmt(new, unit)}</text>')
+    o.append(f'<text x="0" y="{H - 10}" font-size="11.5" fill="{c["ink2"]}">Source: final report, Table 2 (docs/reports/HYFGT_booklet_report.pdf).</text>')
     o.append('</svg>')
     return "\n".join(o) + "\n"
 
@@ -178,7 +175,7 @@ def pipeline(c):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for theme, colours in THEMES.items():
-        for stem, draw in (("mape_by_model", mape_chart), ("pipeline", pipeline)):
+        for stem, draw in (("headline", headline), ("pipeline", pipeline)):
             path = OUT / f"{stem}_{theme}.svg"
             path.write_text(draw(colours), encoding="utf-8")
             print("wrote", path.relative_to(OUT.parent.parent))
