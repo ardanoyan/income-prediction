@@ -261,11 +261,8 @@ unchanged. The income in it follows a planted relationship with age, bureau scor
 employment and city, so the numbers it produces are illustrative only. The real results are the ones quoted
 above.
 
-## Team and my part
+## my part
 
-HYFGT, group 2: Nazlican Akman, Orkun Arslan, Selvi Ecem Civelek, Arda Noyan Karasoglu, Sima Unver and
-Goze Yilmaz. Academic advisor Prof. Dr. Savas Dayanik (Bilkent University), industry advisor Alperen Dogan
-(Hayat Finans).
 
 My part was the data and the models. I led the exploratory analysis and feature transformation work (work
 package 2), built the modelling pipeline in R with tidymodels and the model comparison (work package 4), and
