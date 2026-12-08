@@ -1,9 +1,7 @@
 # Reports
 
 Documents the team wrote during the project (IE 477/478, Bilkent University, 2025-2026, for Hayat Finans).
-They are the team's joint work: Nazlican Akman, Orkun Arslan, Selvi Ecem Civelek, Arda Noyan Karasoglu,
-Sima Unver and Goze Yilmaz, with Prof. Dr. Savas Dayanik as academic advisor and Alperen Dogan as industry
-advisor.
+They are the joint work of a team of six students.
 
 ## Which one to read
 
